@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aws-threat-hunter-workshop"
+version = "0.1.0"
+description = "Toolkit granular de threat hunting em AWS CloudTrail (cloudtrailDB / userDB / diffDB+detectionDB / Veredito)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+# Cada fonte traz só o que precisa — o --source json não exige nada.
+lookup = ["boto3>=1.26"]
+athena = ["boto3>=1.26"]
+opensearch = ["opensearch-py>=2.0"]
+all = ["boto3>=1.26", "opensearch-py>=2.0"]
+dev = ["pytest>=8", "ruff>=0.5", "pre-commit>=3.7", "python-hcl2>=4"]
+
+[project.scripts]
+awsth = "awsth.cli:main"
+awsth-hunt = "awsth.hunt_cli:main"
+
+[tool.setuptools]
+packages = ["awsth", "awsth.sources"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["labs", "data", "ctfd", "terraform"]
+
+[tool.ruff.lint]
+# enxuto: erros de sintaxe (E9) + pyflakes (F) — pega bugs, não estilo legado
+select = ["E9", "F"]
+ignore = ["F401"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

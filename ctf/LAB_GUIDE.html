@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Guide — Operation Meridian Drift</title>
+<style>
+:root{--mono:'SF Mono',ui-monospace,'JetBrains Mono',Consolas,monospace;--sans:-apple-system,'Segoe UI',Roboto,sans-serif;}
+:root,[data-theme="light"]{--bg:#f4f6f5;--panel:#fff;--panel2:#eef2f1;--line:#dbe2e0;--ink:#1a2226;--mut:#5f6d72;--dim:#98a4a8;--amber:#b07d16;--teal:#1f8577;--red:#c23d28;--violet:#6a5aa6;}
+[data-theme="dark"]{--bg:#0c0f12;--panel:#14181c;--panel2:#1a2026;--line:#252d34;--ink:#e6ecea;--mut:#7d8a90;--dim:#4d585e;--amber:#d9a441;--teal:#4fd1c0;--red:#e05a44;--violet:#9d8cd4;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;transition:background .3s,color .3s}
+.wrap{max-width:900px;margin:0 auto;padding:0 22px 80px}
+.toolbar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toolbar .inner{max-width:900px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:12px}
+.toolbar .brand{font-family:var(--mono);font-size:12px;color:var(--mut);margin-right:auto}
+.toolbar .brand b{color:var(--teal)}
+.tg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-shrink:0}
+.tg button{background:var(--panel);border:none;color:var(--mut);font-family:var(--mono);font-size:11px;padding:6px 11px;cursor:pointer;border-right:1px solid var(--line)}
+.tg button:last-child{border-right:none}.tg button.active{background:var(--teal);color:var(--bg);font-weight:700}
+header{padding:40px 0 22px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--teal);border:1px solid var(--teal);padding:4px 10px;border-radius:3px;display:inline-block;margin-bottom:16px}
+h1{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
+.lede{color:var(--mut);margin:0 0 12px;max-width:640px}
+.mode-badge{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:4px;display:inline-block}
+.mode-badge.stud{background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.mode-badge.instr{background:var(--red);color:#fff;font-weight:700}
+.prereq{background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--amber);border-radius:5px;padding:12px 16px;margin:22px 0;font-size:13.5px;color:var(--mut)}
+.prereq b{color:var(--ink)}.prereq code{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--teal);padding:1px 6px;border-radius:4px}
+.stage{border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin:24px 0;background:var(--panel);border-top:3px solid var(--sc)}
+.stage-head{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.stage-id{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--sc);border:2px solid var(--sc);border-radius:8px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stage-hyp{font-size:18px;font-weight:700}
+.stage-db{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.goal{color:var(--ink);margin:0 0 16px}
+.cmds{margin:0 0 16px}
+.cmd-n{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;
+  border-radius:50%;background:var(--sc);color:#fff;font-size:11px;font-weight:700;margin-right:7px;
+  font-family:var(--mono)}
+.why{color:var(--ink);font-size:13.5px;margin:0 0 9px;line-height:1.55}
+.flags{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:12.5px}
+.flags td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mut)}
+.flags tr:last-child td{border-bottom:none}
+.flags td.fl{white-space:nowrap;width:1%;padding-right:14px}
+.flags code{font-family:var(--mono);font-size:12px;color:var(--sc);background:none;padding:0}
+.expect{margin:9px 0 0;padding:7px 11px;background:var(--bg);border-left:2px solid var(--sc);
+  border-radius:0 5px 5px 0;font-family:var(--mono);font-size:11.5px;color:var(--mut)}
+.expect .ex-h{color:var(--sc);font-weight:700;margin-right:7px}
+.cmd{margin:0 0 22px;padding:0 0 4px}
+.cmd.opt{background:var(--panel2);border:1px dashed var(--line);border-radius:9px;padding:14px 16px 8px}
+.cmd-n.optn{background:none;border:1.5px solid var(--mut);color:var(--mut)}
+
+.cmd-label{font-size:13px;color:var(--mut);margin-bottom:4px}
+.cmd-label::before{content:"$ ";color:var(--sc);font-family:var(--mono);font-weight:700}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;margin:0}
+pre code{font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.7;white-space:pre}
+.observe{background:var(--panel2);border-radius:7px;padding:13px 16px;margin:0 0 14px}
+.observe-h{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--sc);font-weight:700;margin-bottom:5px}
+.observe p{margin:0;font-size:13.5px;color:var(--ink)}
+.inote{background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid var(--red);border-radius:7px;padding:11px 14px;margin:0 0 14px;font-size:13px;color:var(--ink)}.inote b{color:var(--red);font-family:var(--mono);font-size:11px;letter-spacing:.08em}.qs-h{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--mut);margin-bottom:6px}
+.qs ul{list-style:none;padding:0;margin:0}
+.qs li{padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.qs li:last-child{border-bottom:none}
+.qs b{font-family:var(--mono);color:var(--sc);margin-right:8px}
+.qt{color:var(--mut)}
+.ans{display:inline-block;margin-left:8px;font-family:var(--mono);font-size:12px;color:var(--red);font-weight:700;background:color-mix(in srgb,var(--red) 12%,transparent);padding:1px 7px;border-radius:4px}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;text-align:center;font-family:var(--mono)}
+[data-lang="en"] .pt{display:none}[data-lang="pt"] .en{display:none}
+@media(max-width:560px){.toolbar .brand{display:none}h1{font-size:23px}}
+</style></head>
+<body data-theme="light" data-lang="en">
+<div class="toolbar"><div class="inner">
+  <span class="brand"><b>awsth</b> · Lab Guide</span>
+  <div class="tg" id="langToggle"><button data-lang="en" class="active">EN</button><button data-lang="pt">PT</button></div>
+  <div class="tg" id="themeToggle"><button data-theme="light" class="active">◑ Light</button><button data-theme="dark">◐ Dark</button></div>
+</div></div>
+<div class="wrap">
+<header>
+  <span class="eyebrow">CTF LAB GUIDE</span>
+  <h1>Operation Meridian Drift</h1>
+  <p class="lede en">The hunt, stage by stage. Each hypothesis is one pipeline command — run it, read the output, answer the stage's questions.</p>
+  <p class="lede pt">A caça, etapa por etapa. Cada hipótese é um comando do pipeline — rode, leia a saída, responda as questões da etapa.</p>
+  <span class="mode-badge stud">STUDENT · no answers</span>
+</header>
+<div class="prereq">
+  <span class="en"><b>Before you start:</b> install the engine (<code>pip install -e .</code>), unlock the material (<code>bash unlock.sh</code>), unpack the dataset (<code>gunzip -k ctf/ctf-dataset.json.gz</code>), and create the output dir (<code>mkdir -p out</code>). If <code>awsth</code> isn't on PATH, use <code>python3 -m awsth.cli</code>.</span>
+  <span class="pt"><b>Antes de começar:</b> instale o engine (<code>pip install -e .</code>), destrave o material (<code>bash unlock.sh</code>), descompacte o dataset (<code>gunzip -k ctf/ctf-dataset.json.gz</code>) e crie a pasta de saída (<code>mkdir -p out</code>). Se <code>awsth</code> não estiver no PATH, use <code>python3 -m awsth.cli</code>.</span>
+</div>
+
+  <section class="stage" style="--sc:var(--teal)">
+    <div class="stage-head">
+      <span class="stage-id">H0</span>
+      <div>
+        <div class="stage-hyp"><span class="en">Can I see the terrain?</span><span class="pt">Consigo ver o terreno?</span></div>
+        <div class="stage-db">cloudtrailDB</div>
+      </div>
+    </div>
+    <p class="goal"><span class="en">Before hunting anything you need the ground under your feet: how many events, over what period, in which account, and who acts in it. This stage answers none of those by magic — it builds the store you will query for the rest of the workshop.</span><span class="pt">Antes de caçar qualquer coisa você precisa do chão sob os pés: quantos eventos, em que período, em qual conta e quem age nela. Esta fase não responde nada por mágica — ela constrói o store que você vai consultar no resto do workshop.</span></p>
+    <div class="cmds">
+      <div class="cmd">
+        <div class="cmd-label"><span class="cmd-n">1</span>
+          <span class="en">Ingest the raw trail into a queryable store</span><span class="pt">Ingira a trilha bruta num store consultável</span></div>
+        <p class="why"><span class="en">CloudTrail JSON is nested and huge — you cannot hunt in it directly. This normalises every event into flat columns (principal, action, ip, region, user-agent, error) inside a SQLite file. Everything downstream reads from this one file.</span><span class="pt">O JSON do CloudTrail é aninhado e enorme — não dá para caçar direto nele. Isto normaliza cada evento em colunas planas (principal, ação, ip, região, user-agent, erro) dentro de um SQLite. Todo o resto lê deste único arquivo.</span></p>
+        <pre><code>awsth cloudtraildb --db out/ct.sqlite --source json \
+  --json-file ctf/ctf-dataset.json \
+  --start 2026-07-01T00:00:00Z --end 2026-07-23T23:59:59Z</code></pre>
+        <table class="flags"><tr><td class="fl"><code>--db out/ct.sqlite</code></td><td><span class="en">where the store is written. Delete it (<code>rm -rf out</code>) before re-ingesting — it appends.</span><span class="pt">onde o store é gravado. Apague (<code>rm -rf out</code>) antes de reingerir — ele acumula.</span></td></tr><tr><td class="fl"><code>--source json</code></td><td><span class="en">read from a JSON export. Other sources exist for real accounts: <code>lookup</code> (CloudTrail API), <code>athena</code>, <code>opensearch</code>.</span><span class="pt">lê de um export JSON. Existem outras fontes para contas reais: <code>lookup</code> (API do CloudTrail), <code>athena</code>, <code>opensearch</code>.</span></td></tr><tr><td class="fl"><code>--start / --end</code></td><td><span class="en">the ingestion window. It must cover the WHOLE period, including the attack days — if you stop at Jul 17 you will never see the attack.</span><span class="pt">a janela de ingestão. Precisa cobrir TODO o período, incluindo os dias do ataque — se parar em 17/07 você nunca verá o ataque.</span></td></tr></table>
+        <div class="expect"><span class="ex-h">$</span>
+          <span class="en">[cloudtrailDB] +142081 eventos (total=142081) -&gt; out/ct.sqlite</span><span class="pt">[cloudtrailDB] +142081 eventos (total=142081) -&gt; out/ct.sqlite</span></div>
+      </div>
+      <div class="cmd">
+        <div class="cmd-label"><span class="cmd-n">2</span>
+          <span class="en">Turn the store into a readable report</span><span class="pt">Transforme o store num relatório legível</span></div>
+        <p class="why"><span class="en">The store is a database; you need a picture. This writes an HTML report with the summary cards, the tactic breakdown, and the ranked list of who acts in the account.</span><span class="pt">O store é um banco; você precisa de um retrato. Isto escreve um relatório HTML com os cards de resumo, a quebra por tática e a lista ordenada de quem age na conta.</span></p>
+        <pre><code>awsth inspect cloudtraildb --cloudtraildb out/ct.sqlite \
+  --detectiondb detections/detections_clean.csv --out h0.html</code></pre>
+        <table class="flags"><tr><td class="fl"><code>--detectiondb …csv</code></td><td><span class="en">the catalogue that maps an AWS action to MITRE tactics. Without it the report still works, but it cannot tell you how much of the traffic a signature engine would flag.</span><span class="pt">o catálogo que mapeia uma ação AWS para táticas MITRE. Sem ele o relatório funciona, mas não mostra quanto do tráfego uma engine de assinatura marcaria.</span></td></tr><tr><td class="fl"><code>--out h0.html</code></td><td><span class="en">writes the report. Open it in your browser — this is where H0's answers live.</span><span class="pt">escreve o relatório. Abra no navegador — é onde estão as respostas do H0.</span></td></tr></table>
+        <div class="expect"><span class="ex-h">$</span>
+          <span class="en">[inspect] relatório HTML -&gt; h0.html</span><span class="pt">[inspect] relatório HTML -&gt; h0.html</span></div>
+      </div>
+    </div>
+    <div class="observe">
+      <div class="observe-h"><span class="en">How to read the report</span><span class="pt">Como ler o relatório</span></div>
+      <p><span class="en">Open <code>h0.html</code>. The top row of cards is your terrain: how many events were ingested, which single AWS account they all belong to, and how many distinct principals act in it. Then click the <b>Top principals</b> tab — it is sorted by volume. Sit with the first row for a second: the loudest identity in an account is almost never the attacker. It is usually automation.</span><span class="pt">Abra o <code>h0.html</code>. A fileira de cards do topo é o seu terreno: quantos eventos foram ingeridos, a qual conta AWS única todos pertencem e quantos principals distintos agem nela. Depois clique na aba <b>Top principals</b> — ordenada por volume. Pare um segundo na primeira linha: a identidade mais barulhenta de uma conta quase nunca é o atacante. Costuma ser automação.</span></p>
+    </div>
+    
+    <div class="qs">
+      <div class="qs-h"><span class="en">Answers this stage</span><span class="pt">Responde nesta etapa</span></div>
+      <ul><li><b>Q1</b> <span class="qt">Open your H0 report (h0.html). The first card at the top says INGESTED EVENTS. What is that number?</span> </li><li><b>Q2</b> <span class="qt">The line under the report title shows the time window. On what DATE does it start?</span> </li><li><b>Q3</b> <span class="qt">One of the top cards is AWS ACCOUNT (SCOPE). What is that 12-digit account ID?</span> </li><li><b>Q4</b> <span class="qt">Another top card says DISTINCT PRINCIPALS. How many are there?</span> </li><li><b>Q5</b> <span class="qt">Scroll to the Top principals tab. The first row is AWSService — that is not one identity, it is a bucket where AWS lumps together everything its own services di</span> </li></ul>
+    </div>
+  </section>
+
+  <section class="stage" style="--sc:var(--amber)">
+    <div class="stage-head">
+      <span class="stage-id">H1</span>
+      <div>
+        <div class="stage-hyp"><span class="en">Can I define “normal”?</span><span class="pt">Consigo definir o “normal”?</span></div>
+        <div class="stage-db">userDB</div>
+      </div>
+    </div>
+    <p class="goal"><span class="en">This is the stage people skip, and it is the one that makes the method work. You cannot call anything anomalous until you can say, per identity, what ordinary looks like. Here you learn each principal&#x27;s habits from a window that ends BEFORE the period you will inspect.</span><span class="pt">Esta é a fase que as pessoas pulam, e é a que faz o método funcionar. Você não pode chamar nada de anômalo até conseguir dizer, por identidade, como é o ordinário. Aqui você aprende os hábitos de cada principal a partir de uma janela que termina ANTES do período que você vai inspecionar.</span></p>
+    <div class="cmds">
+      <div class="cmd">
+        <div class="cmd-label"><span class="cmd-n">1</span>
+          <span class="en">Build the baseline (the two-window rule)</span><span class="pt">Construa a baseline (a regra das duas janelas)</span></div>
+        <p class="why"><span class="en">For every principal this records the actions, services, IPs, regions and user-agents it used during the learning window. That profile becomes the yardstick: later, anything outside it counts as deviation. The baseline is small and portable — build once, hunt many times.</span><span class="pt">Para cada principal isto registra as ações, serviços, IPs, regiões e user-agents usados durante a janela de aprendizado. Esse perfil vira a régua: depois, tudo fora dele conta como desvio. A baseline é pequena e portátil — construa uma vez, cace várias.</span></p>
+        <pre><code>awsth userdb --db out/user.sqlite --from-cloudtraildb out/ct.sqlite \
+  --start 2026-07-01 --end 2026-07-16T23:59:59Z</code></pre>
+        <table class="flags"><tr><td class="fl"><code>--from-cloudtraildb</code></td><td><span class="en">reads from the store you built in H0 — no re-parsing of JSON.</span><span class="pt">lê do store que você construiu no H0 — sem reprocessar o JSON.</span></td></tr><tr><td class="fl"><code>--start / --end</code></td><td><span class="en"><b>the most important flag pair in the workshop.</b> This is the LEARNING window. It must end BEFORE the period you want to inspect, otherwise you teach the baseline the attack itself and the attack becomes “normal”.</span><span class="pt"><b>o par de flags mais importante do workshop.</b> Esta é a janela de APRENDIZADO. Ela precisa terminar ANTES do período que você quer inspecionar, senão você ensina o ataque à baseline e o ataque vira “normal”.</span></td></tr></table>
+        <div class="expect"><span class="ex-h">$</span>
+          <span class="en">[userdb] baseline construído: 31 principals, 136104 eventos, 2837 pares principal-ação</span><span class="pt">[userdb] baseline construído: 31 principals, 136104 eventos, 2837 pares principal-ação</span></div>
+      </div>
+      <div class="cmd">
+        <div class="cmd-label"><span class="cmd-n">2</span>
+          <span class="en">Report the baseline — with the trail alongside it</span><span class="pt">Relate a baseline — com a trilha ao lado</span></div>
+        <p class="why"><span class="en">Same idea as H0: turn the store into something you can read. Passing the trail as well lets the report compare the two and show you which identities exist in the trail but have no baseline at all.</span><span class="pt">Mesma ideia do H0: transformar o store em algo legível. Passar a trilha junto permite ao relatório comparar os dois e mostrar quais identidades existem na trilha mas não têm baseline nenhuma.</span></p>
+        <pre><code>awsth inspect userdb --userdb out/user.sqlite \
+  --cloudtraildb out/ct.sqlite \
+  --detectiondb detections/detections_clean.csv --out h1.html</code></pre>
+        <table class="flags"><tr><td class="fl"><code>--cloudtraildb</code></td><td><span class="en">optional, but do it: it adds the <b>No baseline</b> tab — principals that act in the trail yet were never seen during the learning window.</span><span class="pt">opcional, mas faça: adiciona a aba <b>Sem baseline</b> — principals que agem na trilha mas nunca foram vistos na janela de aprendizado.</span></td></tr><tr><td class="fl"><code>--detectiondb …csv</code></td><td><span class="en">lets the report tell you how many catalogued TTPs the NORMAL already contains, and powers the tactic filter.</span><span class="pt">permite ao relatório dizer quantas TTPs catalogadas o NORMAL já contém, e alimenta o filtro por tática.</span></td></tr></table>
+        <div class="expect"><span class="ex-h">$</span>
+          <span class="en">[inspect] relatório HTML -&gt; h1.html</span><span class="pt">[inspect] relatório HTML -&gt; h1.html</span></div>
+      </div>
+      <div class="cmd opt">
+        <div class="cmd-label"><span class="cmd-n optn">?</span>
+          <span class="en">OPTIONAL — let the data suggest the window</span><span class="pt">OPCIONAL — deixe o dado sugerir a janela</span></div>
+        <p class="why"><span class="en">“Which window do I use?” is the question everyone asks on Monday, and the honest answer is ‘it depends on your data’. This walks several candidate cut dates and, for each one, measures: whether the baseline had stopped learning new actions (saturation), how much volume sits on each side, how much noise a signature alone would raise in the observation, and — the part that matters — which findings that cut would actually see.</span><span class="pt">“Que janela eu uso?” é a pergunta que todo mundo faz na segunda-feira, e a resposta honesta é ‘depende do seu dado’. Isto percorre várias datas de corte candidatas e, para cada uma, mede: se a baseline já parou de aprender ações novas (saturação), quanto volume fica de cada lado, quanto ruído uma assinatura sozinha levantaria na observação e — a parte que importa — quais findings aquele corte enxergaria.</span></p>
+        <pre><code>python3 scripts/suggest_windows.py --cloudtraildb out/ct.sqlite</code></pre>
+        <table class="flags"><tr><td class="fl"><code>--cloudtraildb</code></td><td><span class="en">reads the store you already built in H0. You can also point it straight at a JSON export with <code>--json-file</code>.</span><span class="pt">lê o store que você já construiu no H0. Dá para apontar direto para um export JSON com <code>--json-file</code>.</span></td></tr><tr><td class="fl"><code>--out report.html</code></td><td><span class="en">optional: writes an HTML report where each candidate row opens with its findings and the ready-to-run commands.</span><span class="pt">opcional: escreve um relatório HTML onde cada linha de candidato abre com os findings e os comandos prontos.</span></td></tr></table>
+        <div class="expect"><span class="ex-h">$</span>
+          <span class="en">a table of candidate cuts, each with its findings, and a closing note: the window is your call</span><span class="pt">uma tabela de cortes candidatos, cada um com seus findings, e a nota final: a janela é sua escolha</span></div>
+      </div>
+    </div>
+    <div class="observe">
+      <div class="observe-h"><span class="en">How to read the report</span><span class="pt">Como ler o relatório</span></div>
+      <p><span class="en">Open <code>h1.html</code>. Read the top cards first. Then use the two filters above the principals table — they are the point of this stage. The <b>tactic dropdown</b> answers “who escalates privileges as part of their job?”; the <b>action box</b> takes several actions at once and requires ALL of them, which is how you isolate a very specific behaviour. Finally open the <b>No baseline</b> tab and look at the First seen column.</span><span class="pt">Abra o <code>h1.html</code>. Leia os cards do topo primeiro. Depois use os dois filtros acima da tabela de principals — eles são o ponto desta fase. O <b>dropdown de tática</b> responde “quem escala privilégio como parte do trabalho?”; a <b>caixa de ação</b> aceita várias ações e exige TODAS, que é como você isola um comportamento bem específico. Por fim abra a aba <b>Sem baseline</b> e olhe a coluna Primeiro visto.</span></p>
+    </div>
+    
+    <div class="qs">
+      <div class="qs-h"><span class="en">Answers this stage</span><span class="pt">Responde nesta etapa</span></div>
+      <ul><li><b>Q6</b> <span class="qt">Build the baseline (the command is in your guide) and open your H1 report (h1.html). The top card says PRINCIPALS. How many?</span> </li><li><b>Q7</b> <span class="qt">Your H1 report has a tab called No baseline. How many principals are listed there?</span> </li><li><b>Q8</b> <span class="qt">Another top card counts the catalogued TTPs found INSIDE the baseline. What is that number?</span> </li><li><b>Q9</b> <span class="qt">The report header shows the baseline window. On what DATE does it END?</span> </li><li><b>Q10</b> <span class="qt">In the principals table there is a dropdown that says all tactics. Choose PrivilegeEscalation. The counter next to it shows how many matched. How many?</span> </li><li><b>Q11</b> <span class="qt">Clear the dropdown. Now use the action box and type: iam:CreateUser iam:AttachUserPolicy (both, separated by a space). How many principals match?</span> </li><li><b>Q12</b> <span class="qt">Of those matches, exactly one is a plain IAMUser (the others are SSO/admin roles). That user creates users and attaches policies EVERY day — it looks like an at</span> </li><li><b>Q13</b> <span class="qt">Clear the filters. In the filter principal box type carol and click her row to expand it. Her card lists Actions. How many?</span> </li></ul>
+    </div>
+  </section>
+
+  <section class="stage" style="--sc:var(--red)">
+    <div class="stage-head">
+      <span class="stage-id">H2</span>
+      <div>
+        <div class="stage-hyp"><span class="en">Did anyone deviate AND run a TTP?</span><span class="pt">Alguém desviou E rodou uma TTP?</span></div>
+        <div class="stage-db">verdict</div>
+      </div>
+    </div>
+    <p class="goal"><span class="en">The hunt itself. Now that you know what normal is, you sweep the period you did NOT learn from and keep only the conjunction: behaviour that is new for that principal AND matches a catalogued technique. Novelty alone is change; a TTP alone is someone&#x27;s day job. Together they are a finding.</span><span class="pt">A caça em si. Agora que você sabe o que é normal, varre o período que você NÃO aprendeu e mantém apenas a conjunção: comportamento novo para aquele principal E que bate com uma técnica catalogada. Novidade sozinha é mudança; TTP sozinha é o trabalho de alguém. Juntas, são um achado.</span></p>
+    <div class="cmds">
+      <div class="cmd">
+        <div class="cmd-label"><span class="cmd-n">1</span>
+          <span class="en">Run the verdict over the observation window</span><span class="pt">Rode o veredito sobre a janela de observação</span></div>
+        <p class="why"><span class="en">This is where the three databases meet. It diffs the observation window against each principal's baseline, keeps what is new, checks each new action against the catalogue, and scores what survives. The score blends how severe the techniques are, how much of the kill-chain they cover, and how far the behaviour sits from that principal's normal.</span><span class="pt">É aqui que os três bancos se encontram. Ele compara a janela de observação com a baseline de cada principal, mantém o que é novo, confere cada ação nova contra o catálogo e pontua o que sobrevive. O score combina a severidade das técnicas, quanto da kill-chain elas cobrem e quão longe o comportamento está do normal daquele principal.</span></p>
+        <pre><code>awsth verdict --cloudtraildb out/ct.sqlite --userdb out/user.sqlite \
+  --detectiondb detections/detections_clean.csv \
+  --obs-start 2026-07-17T00:00:00Z --obs-end 2026-07-23T23:59:59Z \
+  --out h2.html --json verdict.json</code></pre>
+        <table class="flags"><tr><td class="fl"><code>--cloudtraildb + --userdb</code></td><td><span class="en">the trail supplies what happened; the baseline supplies what was expected. Both are required — this is the conjunction.</span><span class="pt">a trilha fornece o que aconteceu; a baseline fornece o que era esperado. Os dois são obrigatórios — é a conjunção.</span></td></tr><tr><td class="fl"><code>--obs-start / --obs-end</code></td><td><span class="en">the INSPECTION window. Note it starts exactly where the baseline stopped (Jul 17) — no overlap, no gap.</span><span class="pt">a janela de INSPEÇÃO. Note que ela começa exatamente onde a baseline parou (17/07) — sem sobreposição, sem buraco.</span></td></tr><tr><td class="fl"><code>--json verdict.json</code></td><td><span class="en">the machine-readable findings. Handy if you want to pipe results into a ticket or another tool.</span><span class="pt">os achados em formato de máquina. Útil se você quiser jogar o resultado num ticket ou em outra ferramenta.</span></td></tr></table>
+        <div class="expect"><span class="ex-h">$</span>
+          <span class="en">0.90 [Critical] … · 0.90 [Critical] … · then Medium and Low rows</span><span class="pt">0.90 [Critical] … · 0.90 [Critical] … · depois linhas Medium e Low</span></div>
+      </div>
+    </div>
+    <div class="observe">
+      <div class="observe-h"><span class="en">How to read the report</span><span class="pt">Como ler o relatório</span></div>
+      <p><span class="en">Open <code>h2.html</code>. Findings are ordered by score, highest first — start at the top. Click a finding to expand it: you get why it scored (the three components), a Summary, the Context, and a full <b>Timeline</b> with every event: action, IP, region, error, and a <b>JSON</b> toggle showing the raw event. Almost every H2 answer is in that expanded card. Note that two very different profiles both reach Critical — one is brand new, the other has been around all along.</span><span class="pt">Abra o <code>h2.html</code>. Os achados vêm ordenados por score, do maior — comece pelo topo. Clique num achado para expandir: você vê por que pontuou (os três componentes), um Resumo, o Contexto e um <b>Timeline</b> completo com cada evento: ação, IP, região, erro e um botão <b>JSON</b> com o evento cru. Quase toda resposta do H2 está nesse card expandido. Repare que dois perfis bem diferentes chegam a Critical — um é novo em folha, o outro sempre esteve lá.</span></p>
+    </div>
+    
+    <div class="qs">
+      <div class="qs-h"><span class="en">Answers this stage</span><span class="pt">Responde nesta etapa</span></div>
+      <ul><li><b>Q14</b> <span class="qt">Which principal has the HIGHEST score (Critical 0.90) and is a NEW principal with no baseline?</span> </li><li><b>Q15</b> <span class="qt">Another principal is also Critical 0.90 — this one is an INSIDER (existed in the baseline, but did something abnormal). Who?</span> </li><li><b>Q16</b> <span class="qt">From what IP address did the Critical/new principal operate?</span> </li><li><b>Q17</b> <span class="qt">Which tool (user-agent) did the attacker use? It&#x27;s a known group&#x27;s signature.</span> </li><li><b>Q18</b> <span class="qt">The attacker did not mine in the account&#x27;s usual region. In which region did they launch the mining instances?</span> </li><li><b>Q19</b> <span class="qt">Which action (eventName) represents Execution — the attack&#x27;s end goal (mining)?</span> </li><li><b>Q20</b> <span class="qt">While hunting for users, the attacker called iam:GetLoginProfile over and over and AWS refused every single time. What is the exact error name?</span> </li><li><b>Q21</b> <span class="qt">How many times did that same error repeat? A long run of identical failures is what a permission/user probe looks like.</span> </li><li><b>Q22</b> <span class="qt">How many MITRE tactics did backup-svc-account trigger? (CredentialAccess, Discovery, Persistence, PrivilegeEscalation)</span> </li></ul>
+    </div>
+  </section>
+
+  <section class="stage" style="--sc:var(--violet)">
+    <div class="stage-head">
+      <span class="stage-id">H3</span>
+      <div>
+        <div class="stage-hyp"><span class="en">Does my candidate hide an origin?</span><span class="pt">Meu candidato esconde uma origem?</span></div>
+        <div class="stage-db">trace</div>
+      </div>
+    </div>
+    <p class="goal"><span class="en">A finding is not the end — it is a thread. Something created that identity, and something created whatever created it. This stage walks the chain backwards, event by event, until it reaches a human. That is the name you report.</span><span class="pt">Um achado não é o fim — é uma ponta de fio. Alguma coisa criou aquela identidade, e alguma coisa criou quem a criou. Esta fase percorre a cadeia para trás, evento a evento, até chegar num humano. Esse é o nome que você reporta.</span></p>
+    <div class="cmds">
+      <div class="cmd">
+        <div class="cmd-label"><span class="cmd-n">1</span>
+          <span class="en">Trace a principal back to its origin</span><span class="pt">Rastreie um principal até a origem</span></div>
+        <p class="why"><span class="en">Given an identity, this searches the trail for the event that CREATED it (CreateUser, CreateRole, CreateAccessKey…), then takes whoever ran that event and repeats the search for them, and again, until nobody created the actor — that is the root.</span><span class="pt">Dada uma identidade, ele procura na trilha o evento que a CRIOU (CreateUser, CreateRole, CreateAccessKey…), pega quem rodou aquele evento e repete a busca para essa pessoa, e de novo, até ninguém ter criado o ator — essa é a raiz.</span></p>
+        <pre><code>awsth trace --cloudtraildb out/ct.sqlite \
+  --principal &lt;THE PRINCIPAL YOU FOUND&gt; --out h3-chain.html</code></pre>
+        <table class="flags"><tr><td class="fl"><code>--principal &lt;name&gt;</code></td><td><span class="en">the identity you want to explain. Use the one your verdict flagged — do not guess.</span><span class="pt">a identidade que você quer explicar. Use a que o seu veredito marcou — não chute.</span></td></tr><tr><td class="fl"><code>--out h3-chain.html</code></td><td><span class="en">renders the chain as a vertical timeline you can show to someone else.</span><span class="pt">renderiza a cadeia como um timeline vertical que você pode mostrar para outra pessoa.</span></td></tr></table>
+        <div class="expect"><span class="ex-h">$</span>
+          <span class="en">a chain of nodes ending in 🔺 RAIZ / ROOT</span><span class="pt">uma cadeia de nós terminando em 🔺 RAIZ</span></div>
+      </div>
+      <div class="cmd">
+        <div class="cmd-label"><span class="cmd-n">2</span>
+          <span class="en">Pivot on a leaked access key</span><span class="pt">Pivote a partir de uma chave vazada</span></div>
+        <p class="why"><span class="en">This is the real-world entry point: someone hands you a key from a paste site and asks “is this ours, and what did it touch?”. It resolves which identity the key belongs to, what it did, and crucially WHEN and BY WHOM it was created — then chains onward to the human root.</span><span class="pt">Este é o ponto de entrada do mundo real: alguém te entrega uma chave de um site de paste e pergunta “isso é nosso, e o que ela tocou?”. Ele resolve a qual identidade a chave pertence, o que ela fez e, o mais importante, QUANDO e POR QUEM foi criada — e segue até a raiz humana.</span></p>
+        <pre><code>awsth trace --cloudtraildb out/ct.sqlite \
+  --key &lt;AKIA... THE KEY YOU FOUND&gt; --out h3-key.html</code></pre>
+        <table class="flags"><tr><td class="fl"><code>--key AKIA… / ASIA…</code></td><td><span class="en"><code>AKIA</code> is a long-lived IAM key; <code>ASIA</code> is a temporary STS credential. The prefix already tells you a lot about the attacker's foothold.</span><span class="pt"><code>AKIA</code> é chave IAM de longa duração; <code>ASIA</code> é credencial temporária do STS. O prefixo já diz muito sobre o apoio do atacante.</span></td></tr></table>
+        <div class="expect"><span class="ex-h">$</span>
+          <span class="en">principal · created on … by … · used in N events (first → last) · 🔺 RAIZ</span><span class="pt">principal · criada em … por … · usada em N eventos (primeiro → último) · 🔺 RAIZ</span></div>
+      </div>
+    </div>
+    <div class="observe">
+      <div class="observe-h"><span class="en">How to read the report</span><span class="pt">Como ler o relatório</span></div>
+      <p><span class="en">The trace prints the chain to your terminal and writes it as HTML. Read it bottom-up: the root acted, assumed something, and that session created the identity you started from. Pay attention to the two timestamps the key pivot gives you — when it was created and when it was first used. The distance between them is dwell time, and the fact that nothing in the logs explains that gap is itself the finding: the handoff happened outside AWS.</span><span class="pt">O trace imprime a cadeia no terminal e escreve em HTML. Leia de baixo para cima: a raiz agiu, assumiu algo, e essa sessão criou a identidade de onde você partiu. Preste atenção nos dois timestamps que o pivô por chave te dá — quando foi criada e quando foi usada pela primeira vez. A distância entre eles é dwell time, e o fato de nada nos logs explicar esse intervalo já é o achado: o repasse aconteceu fora da AWS.</span></p>
+    </div>
+    
+    <div class="qs">
+      <div class="qs-h"><span class="en">Answers this stage</span><span class="pt">Responde nesta etapa</span></div>
+      <ul><li><b>Q23</b> <span class="qt">Investigating backup-svc-account, you find the access key it used across all 127 events. What&#x27;s the accessKeyId? (starts with AKIA)</span> </li><li><b>Q24</b> <span class="qt">awsth trace --key AKIA... reveals WHO created this key. Which principal (the session) ran the CreateAccessKey?</span> </li><li><b>Q25</b> <span class="qt">On what date was the key/backdoor CREATED? (YYYY-MM-DD)</span> </li><li><b>Q26</b> <span class="qt">How many days passed between the key being CREATED and its FIRST USE? That gap is the “dwell time” — the window in which the credential was quietly sold.</span> </li><li><b>Q27</b> <span class="qt">The ROOT of the chain. The session that created the key came from an AssumeRole — which HUMAN (the IAM user) is behind it? This is the insider.</span> </li><li><b>Q28</b> <span class="qt">Correlation bonus: &quot;diagnose-privesc&quot; (another finding) and carol-sess share the SAME assumed role. Which one?</span> </li><li><b>Q29</b> <span class="qt">FINAL FLAG. Assemble the case summary as: Vegas{insider:backdoor-principal:key}</span> </li></ul>
+    </div>
+  </section>
+<footer>Operation Meridian Drift · AWS Threat Hunter Workshop · Clavis Security · Deviation AND TTP</footer>
+</div>
+<script>
+document.getElementById('langToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.lang=b.dataset.lang;[...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b));});
+document.getElementById('themeToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.theme=b.dataset.theme;[...e.currentTarget.children].forEach(x=>x.classList.toggle('active',x===b));});
+</script>
+</body></html>

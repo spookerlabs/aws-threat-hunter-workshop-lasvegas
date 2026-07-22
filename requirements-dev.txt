@@ -1,0 +1,6 @@
+# Ferramentas de desenvolvimento/CI (não necessárias para rodar o workshop)
+pytest>=8
+ruff>=0.5
+pre-commit>=3.7
+python-hcl2>=4          # validação de sintaxe dos .tf sem o binário terraform
+markdown>=3            # gera o checklist HTML de validação (build_validation_html.py)

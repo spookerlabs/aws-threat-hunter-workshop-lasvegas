@@ -1,0 +1,47 @@
+{
+  "_about": "Assinaturas de ferramentas ofensivas/scanners — SÓ enriquecem o finding (chip), NÃO entram no Signal score. user-agent é DICA (spoofável); padrão de chamadas é mais forte, mas scanners de auditoria (ScoutSuite/Prowler) são rodados por times legítimos — tratar como pista, não prova.",
+  "signatures": [
+    {
+      "name": "Pacu",
+      "ua": ["pacu"],
+      "confidence": 0.8,
+      "why": "user-agent do Pacu (framework de exploração AWS)"
+    },
+    {
+      "name": "Stratus Red Team",
+      "ua": ["stratus"],
+      "confidence": 0.8,
+      "why": "user-agent do Stratus Red Team (detonação de TTPs)"
+    },
+    {
+      "name": "CloudFox",
+      "ua": ["cloudfox"],
+      "confidence": 0.75,
+      "why": "user-agent do CloudFox (enumeração de superfície)"
+    },
+    {
+      "name": "ScoutSuite",
+      "ua": ["scout", "scoutsuite"],
+      "confidence": 0.7,
+      "why": "user-agent do ScoutSuite (scanner de auditoria — também usado por times de segurança)"
+    },
+    {
+      "name": "Prowler",
+      "ua": ["prowler"],
+      "confidence": 0.7,
+      "why": "user-agent do Prowler (scanner de auditoria — também usado por times de segurança)"
+    },
+    {
+      "name": "enumerate-iam / weirdAAL",
+      "behavior": {"type": "enum", "action_globs": ["iam:List*", "iam:Get*", "iam:Simulate*"], "min_distinct": 8},
+      "confidence": 0.65,
+      "why": "muitas ações distintas de enumeração de IAM numa janela curta"
+    },
+    {
+      "name": "Enumeração ampla (padrão ScoutSuite/Prowler)",
+      "behavior": {"type": "breadth", "min_distinct_services": 10, "min_distinct": 30, "read_only_ratio": 0.9},
+      "confidence": 0.45,
+      "why": "varredura read-only ampla cross-serviço — CUIDADO: scanners de auditoria legítimos disparam igual"
+    }
+  ]
+}

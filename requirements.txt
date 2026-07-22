@@ -1,0 +1,6 @@
+# The awsth engine has NO required dependencies — it runs on the Python stdlib
+# with --source json (the workshop path). Install with:  pip install -e .
+#
+# Optional extras for live AWS sources (not needed for the offline workshop):
+#   boto3           # --source lookup  (CloudTrail LookupEvents)
+#   opensearch-py   # --source opensearch

@@ -1,0 +1,26 @@
+# Mantém a imagem enxuta e — importante — evita VAZAR segredos do instrutor
+# numa imagem de aluno. Os datasets (data/) são MANTIDOS de propósito (massa do curso).
+.git
+.gitignore
+.venv
+__pycache__
+*.egg-info
+*.pyc
+
+# segredos / estado da infra do instrutor — NUNCA na imagem
+keys.json
+terraform/.terraform
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
+terraform/baseline_lambda/handler.zip
+
+# artefatos locais
+*.sqlite
+report.html
+verdict.json
+ctfd/ctfd_challenges.zip
+
+# saídas / temporários
+outputs
+*.log

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunting Cheatsheet — Operation Meridian Drift</title>
+<style>
+:root{ --mono:'SF Mono',ui-monospace,'Cascadia Code','JetBrains Mono',Consolas,monospace;
+  --sans:-apple-system,'Segoe UI',Roboto,Helvetica,sans-serif; }
+:root, [data-theme="light"]{
+  --bg:#f4f6f5; --panel:#ffffff; --panel2:#eef2f1; --line:#dbe2e0;
+  --ink:#1a2226; --mut:#5f6d72; --dim:#98a4a8;
+  --amber:#b07d16; --teal:#1f8577; --red:#c23d28; --violet:#6a5aa6;
+  --glow1:rgba(31,133,119,.06); --glow2:rgba(176,125,22,.05);
+}
+[data-theme="dark"]{
+  --bg:#0c0f12; --panel:#14181c; --panel2:#1a2026; --line:#252d34;
+  --ink:#e6ecea; --mut:#7d8a90; --dim:#4d585e;
+  --amber:#d9a441; --teal:#4fd1c0; --red:#e05a44; --violet:#9d8cd4;
+  --glow1:rgba(79,209,192,.05); --glow2:rgba(217,164,65,.04);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;
+  transition:background .3s,color .3s;
+  background-image:radial-gradient(circle at 15% -10%,var(--glow1),transparent 40%),
+                   radial-gradient(circle at 90% 5%,var(--glow2),transparent 35%);}
+.wrap{max-width:900px;margin:0 auto;padding:0 22px 80px}
+.toolbar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toolbar .inner{max-width:900px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:12px}
+.toolbar .brand{font-family:var(--mono);font-size:12px;color:var(--mut);margin-right:auto;letter-spacing:.05em}
+.toolbar .brand b{color:var(--teal)}
+.tg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-shrink:0}
+.tg button{background:var(--panel);border:none;color:var(--mut);font-family:var(--mono);
+  font-size:11px;padding:6px 11px;cursor:pointer;transition:all .15s;border-right:1px solid var(--line)}
+.tg button:last-child{border-right:none}
+.tg button.active{background:var(--teal);color:var(--bg);font-weight:700}
+header{padding:40px 0 22px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--teal);
+  border:1px solid var(--teal);padding:4px 10px;border-radius:3px;display:inline-block;margin-bottom:16px}
+h1{font-size:29px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+.lede{color:var(--mut);font-size:15px;margin:0;max-width:660px}
+.stepper{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 8px}
+.step-btn{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--line);
+  border-top:3px solid var(--sc,var(--line));border-radius:9px;padding:12px 14px;cursor:pointer;
+  text-align:left;font-family:var(--sans);color:var(--ink);transition:all .15s}
+.step-btn:hover{border-color:var(--sc,var(--teal))}
+.step-btn.active{background:var(--panel2);box-shadow:0 0 0 2px var(--sc,var(--teal)) inset}
+.step-btn .sid{font-family:var(--mono);font-weight:700;font-size:17px;color:var(--sc,var(--teal))}
+.step-btn .sname{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.step-btn .sq{display:block;font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:4px}
+.panel{display:none;border:1px solid var(--line);border-top:3px solid var(--sc,var(--teal));
+  border-radius:10px;background:var(--panel);padding:22px 24px;margin:14px 0 0}
+.panel.open{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.panel h2{margin:0 0 4px;font-size:20px}
+.panel .hyp{color:var(--sc,var(--teal));font-family:var(--mono);font-size:12px;letter-spacing:.08em;margin-bottom:14px}
+.goal{color:var(--ink);margin:0 0 16px}
+.cmd-label{font-size:13px;color:var(--mut);margin:14px 0 5px}
+.cmd-label::before{content:"$ ";color:var(--sc,var(--teal));font-family:var(--mono);font-weight:700}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:13px 15px;overflow-x:auto;margin:0}
+pre code{font-family:var(--mono);font-size:12.5px;color:var(--ink);line-height:1.7;white-space:pre}
+.cmt{color:var(--dim)} .star{color:var(--amber);font-weight:700}
+code{font-family:var(--mono);font-size:12.5px;background:var(--panel2);color:var(--teal);padding:1px 6px;border-radius:4px}
+.observe{background:var(--panel2);border-radius:8px;padding:13px 16px;margin:16px 0 0}
+.observe-h{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--sc,var(--teal));font-weight:700;margin-bottom:5px}
+.observe p{margin:0;font-size:13.5px}
+.ckpt{margin-top:18px;border:1px dashed var(--sc,var(--teal));border-radius:9px;
+  padding:14px 16px;background:var(--panel2)}
+.ckpt-h{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--sc,var(--teal));font-weight:700;margin-bottom:6px}
+.ckpt p{margin:0 0 12px;font-size:13.5px}
+.ckpt b{color:var(--ink)}
+.next{background:var(--sc,var(--teal));color:var(--bg);border:none;border-radius:7px;
+  padding:9px 16px;font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer}
+.next:hover{filter:brightness(1.08)}
+h3{font-size:15px;margin:26px 0 8px;color:var(--sc,var(--teal));font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:13.5px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-family:var(--mono);font-size:12px;font-weight:600}
+.trap{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 10px}
+.trap .name{color:var(--red);font-weight:700;font-family:var(--mono);font-size:13px}
+.trap .body{color:var(--mut);font-size:13.5px;margin-top:3px}
+.callout{background:var(--bg);border:1px solid var(--line);border-left:2px solid var(--amber);
+  border-radius:6px;padding:12px 16px;margin:16px 0;font-size:13.5px;color:var(--mut)}
+.callout b{color:var(--ink)}
+.note{font-size:13.5px;color:var(--mut);margin:0 0 8px}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+  color:var(--dim);font-size:12px;text-align:center;font-family:var(--mono)}
+[data-lang="en"] .pt{display:none}
+[data-lang="pt"] .en{display:none}
+@media(max-width:560px){h1{font-size:23px}.toolbar .brand{display:none}.step-btn{min-width:calc(50% - 4px)}}
+</style>
+</head>
+<body data-theme="light" data-lang="en">
+
+<div class="toolbar"><div class="inner">
+  <span class="brand"><b>awsth</b> &middot; Hunting Cheatsheet</span>
+  <div class="tg" id="langToggle">
+    <button data-lang="en" class="active">EN</button><button data-lang="pt">PT</button></div>
+  <div class="tg" id="themeToggle">
+    <button data-theme="light" class="active">&#9681; Light</button><button data-theme="dark">&#9680; Dark</button></div>
+</div></div>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">HUNTING CHEATSHEET</span>
+  <h1>Operation Meridian Drift</h1>
+  <p class="lede en">One stage at a time. Open a step, run its commands, then answer that stage's questions in the CTF before moving on. Don't skip ahead &mdash; each stage is what makes the next one readable.</p>
+  <p class="lede pt">Uma etapa por vez. Abra um passo, rode os comandos, e responda as quest&otilde;es daquela etapa no CTF antes de seguir. N&atilde;o pule &mdash; cada etapa &eacute; o que torna a seguinte leg&iacute;vel.</p>
+</header>
+
+<div class="callout">
+  <span class="en"><b>Before step 0:</b> <code>pip install -e .</code> &middot; <code>bash unlock.sh</code> &middot; <code>gunzip -k ctf/ctf-dataset.json.gz</code> &middot; <code>mkdir -p out</code>. If <code>awsth</code> isn't on PATH, use <code>python3 -m awsth.cli</code> everywhere.</span>
+  <span class="pt"><b>Antes do passo 0:</b> <code>pip install -e .</code> &middot; <code>bash unlock.sh</code> &middot; <code>gunzip -k ctf/ctf-dataset.json.gz</code> &middot; <code>mkdir -p out</code>. Se <code>awsth</code> n&atilde;o estiver no PATH, use <code>python3 -m awsth.cli</code> em tudo.</span>
+</div>
+
+<div class="stepper">
+  <button class="step-btn active" data-step="h0" style="--sc:var(--teal)">
+    <span class="sid">H0</span>
+    <span class="sname"><span class="en">See the terrain</span><span class="pt">Ver o terreno</span></span>
+    <span class="sq">cloudtrailDB &middot; Q1&ndash;Q5</span></button>
+  <button class="step-btn" data-step="h1" style="--sc:var(--amber)">
+    <span class="sid">H1</span>
+    <span class="sname"><span class="en">Define normal</span><span class="pt">Definir o normal</span></span>
+    <span class="sq">userDB &middot; Q6&ndash;Q13</span></button>
+  <button class="step-btn" data-step="h2" style="--sc:var(--red)">
+    <span class="sid">H2</span>
+    <span class="sname"><span class="en">Deviation AND TTP</span><span class="pt">Desvio E TTP</span></span>
+    <span class="sq">verdict &middot; Q14&ndash;Q22</span></button>
+  <button class="step-btn" data-step="h3" style="--sc:var(--violet)">
+    <span class="sid">H3</span>
+    <span class="sname"><span class="en">Find the origin</span><span class="pt">Achar a origem</span></span>
+    <span class="sq">trace &middot; Q23&ndash;Q30</span></button>
+  <button class="step-btn" data-step="ref" style="--sc:var(--mut)">
+    <span class="sid">&#10015;</span>
+    <span class="sname"><span class="en">Hand-hunting</span><span class="pt">Ca&ccedil;a na m&atilde;o</span></span>
+    <span class="sq"><span class="en">pivots &middot; anytime</span><span class="pt">piv&ocirc;s &middot; qualquer hora</span></span></button>
+</div>
+
+<div class="panel open" id="p-h0" style="--sc:var(--teal)">
+  <h2><span class="en">Can I see the terrain?</span><span class="pt">Consigo ver o terreno?</span></h2>
+  <div class="hyp">HYPOTHESIS 0 &middot; cloudtrailDB</div>
+  <p class="goal en">Ingest the trail and get your bearings: how big, when, whose account, who's in it.</p>
+  <p class="goal pt">Ingira a trilha e se situe: qu&atilde;o grande, quando, de quem &eacute; a conta, quem est&aacute; nela.</p>
+
+  <div class="cmd-label"><span class="en">Ingest everything into the cloudtrailDB</span><span class="pt">Ingira tudo no cloudtrailDB</span></div>
+<pre><code>awsth cloudtraildb --db out/ct.sqlite --source json \
+  --json-file ctf/ctf-dataset.json \
+  --start 2026-07-01T00:00:00Z --end 2026-07-23T23:59:59Z</code></pre>
+
+  <div class="cmd-label"><span class="en">Open the report &mdash; this is where H0's answers live</span><span class="pt">Abra o relat&oacute;rio &mdash; &eacute; dele que saem as respostas do H0</span></div>
+<pre><code>awsth inspect cloudtraildb --cloudtraildb out/ct.sqlite \
+  --detectiondb detections/detections_clean.csv --out h0.html</code></pre>
+
+  <div class="cmd-label"><span class="en">List who acts in the account, ranked by volume</span><span class="pt">Liste quem age na conta, por volume</span></div>
+<pre><code>awsth principals --db out/ct.sqlite</code></pre>
+
+  <div class="observe">
+    <div class="observe-h"><span class="en">WHAT TO OBSERVE</span><span class="pt">O QUE OBSERVAR</span></div>
+    <p class="en">The top cards: total ingested, the log's start date, and the <b>AWS account (scope)</b> &mdash; a hunt is scoped to ONE account, and if that card shows a count instead of an ID your data is contaminated. Then the principals: the noisiest one is <i>not</i> a threat, it's a generator session. Note how many principals exist here &mdash; you'll compare that with the baseline in H1.</p>
+    <p class="pt">Os cards do topo: total ingerido, data inicial do log, e a <b>conta AWS (escopo)</b> &mdash; uma ca&ccedil;a &eacute; escopada a UMA conta, e se esse card mostrar uma contagem em vez de um ID seus dados est&atilde;o contaminados. Depois os principals: o mais barulhento <i>n&atilde;o</i> &eacute; amea&ccedil;a, &eacute; uma sess&atilde;o geradora. Anote quantos principals existem aqui &mdash; voc&ecirc; vai comparar com a baseline no H1.</p>
+  </div>
+
+  <div class="ckpt">
+    <div class="ckpt-h">&#10003; CHECKPOINT</div>
+    <p class="en">Now open the CTF and answer <b>Q1&ndash;Q5</b>. Everything you need is on the H0 report &mdash; don't guess, read it. Come back when all five are green.</p>
+    <p class="pt">Agora abra o CTF e responda <b>Q1&ndash;Q5</b>. Tudo que voc&ecirc; precisa est&aacute; no relat&oacute;rio H0 &mdash; n&atilde;o chute, leia. Volte quando as cinco estiverem verdes.</p>
+    <button class="next" data-goto="h1"><span class="en">Done &rarr; go to H1</span><span class="pt">Feito &rarr; ir para H1</span></button>
+  </div>
+</div>
+
+<div class="panel" id="p-h1" style="--sc:var(--amber)">
+  <h2><span class="en">Can I define "normal"?</span><span class="pt">Consigo definir o "normal"?</span></h2>
+  <div class="hyp">HYPOTHESIS 1 &middot; userDB</div>
+  <p class="goal en">Build a per-principal baseline. "New for this principal" means nothing until this exists &mdash; building it IS the act of hunting.</p>
+  <p class="goal pt">Construa uma baseline por principal. "Novo pra este principal" n&atilde;o significa nada sem isso &mdash; constru&iacute;-la &Eacute; o ato de ca&ccedil;ar.</p>
+
+  <div class="cmd-label"><span class="en">Build the baseline (Jul 01&ndash;16 &mdash; note the cut)</span><span class="pt">Construa a baseline (01&ndash;16/07 &mdash; note o corte)</span></div>
+<pre><code>awsth userdb --db out/user.sqlite --from-cloudtraildb out/ct.sqlite \
+  --start 2026-07-01 --end 2026-07-16T23:59:59Z</code></pre>
+
+  <div class="cmd-label"><span class="en">Inspect it</span><span class="pt">Inspecione</span></div>
+<pre><code>awsth inspect userdb --userdb out/user.sqlite \
+  --detectiondb detections/detections_clean.csv --top 30 --out h1.html
+
+<span class="cmt"># zoom into one principal's normal / detalhe o normal de um principal</span>
+awsth inspect userdb --userdb out/user.sqlite --principal carol</code></pre>
+
+  <div class="cmd-label"><span class="en">Filter the baseline &mdash; this is how you answer fast</span><span class="pt">Filtre a baseline &mdash; &eacute; assim que voc&ecirc; responde r&aacute;pido</span></div>
+<pre><code><span class="cmt"># who escalates privileges as ROUTINE? / quem escala privil&eacute;gio por ROTINA?</span>
+awsth inspect userdb --userdb out/user.sqlite \
+<span class="cmt"># OPTIONAL: which window? / OPCIONAL: que janela usar?</span>
+python3 scripts/suggest_windows.py --cloudtraildb out/ct.sqlite   <span class="cmt"># o que cada corte enxergaria</span>
+
+  --detectiondb detections/detections_clean.csv \
+  <span class="star">--tactic PrivilegeEscalation</span>
+
+<span class="cmt"># who does BOTH every day? (AND) / quem faz AS DUAS todo dia?</span>
+awsth inspect userdb --userdb out/user.sqlite \
+  --detectiondb detections/detections_clean.csv \
+  <span class="star">--action 'iam:CreateUser' --action 'iam:AttachUserPolicy'</span>
+
+<span class="cmt"># any of them, glob ok / qualquer uma delas, aceita glob</span>
+awsth inspect userdb --userdb out/user.sqlite \
+  --detectiondb detections/detections_clean.csv \
+  <span class="star">--action 'iam:*' --match any</span></code></pre>
+
+  <div class="observe">
+    <div class="observe-h"><span class="en">WHAT TO OBSERVE</span><span class="pt">O QUE OBSERVAR</span></div>
+    <p class="en">How many principals the baseline knows, and how many catalogued <b>TTPs the NORMAL already contains</b> &mdash; sit with that number, it's why signature-only alerting drowns. Compare the count with H0: some principals acted in the trail but have <b>no baseline at all</b>, because they didn't exist before the cut. A principal with no history can't deviate from itself &mdash; being new IS the signal. And find the <b>decoy</b>: privilege escalation every single day is someone's baseline, so they never deviate.</p>
+    <p class="pt">Quantos principals a baseline conhece, e quantas <b>TTPs catalogadas o NORMAL j&aacute; cont&eacute;m</b> &mdash; reflita sobre esse n&uacute;mero, &eacute; por isso que alertar s&oacute; por assinatura se afoga. Compare a contagem com a do H0: alguns principals agiram na trilha mas <b>n&atilde;o t&ecirc;m baseline nenhuma</b>, porque n&atilde;o existiam antes do corte. Um principal sem hist&oacute;rico n&atilde;o pode desviar de si mesmo &mdash; ser novo J&Aacute; &eacute; o sinal. E ache o <b>decoy</b>: escalar privil&eacute;gio todo santo dia &eacute; a baseline de algu&eacute;m, ent&atilde;o essa pessoa nunca desvia.</p>
+  </div>
+
+  <div class="ckpt">
+    <div class="ckpt-h">&#10003; CHECKPOINT</div>
+    <p class="en">Answer <b>Q6&ndash;Q13</b> now. Use the filters above instead of scrolling 30 cards &mdash; that's what they're for.</p>
+    <p class="pt">Responda <b>Q6&ndash;Q13</b> agora. Use os filtros acima em vez de rolar 30 cards &mdash; eles existem pra isso.</p>
+    <button class="next" data-goto="h2"><span class="en">Done &rarr; go to H2</span><span class="pt">Feito &rarr; ir para H2</span></button>
+  </div>
+</div>
+
+<div class="panel" id="p-h2" style="--sc:var(--red)">
+  <h2><span class="en">Did anyone deviate AND run a TTP?</span><span class="pt">Algu&eacute;m desviou E rodou uma TTP?</span></h2>
+  <div class="hyp">HYPOTHESIS 2 &middot; verdict</div>
+  <p class="goal en">The hunt itself. Sweep the observation window for the conjunction &mdash; deviation &cap; TTP &mdash; and let the score rank what's worth your night.</p>
+  <p class="goal pt">A ca&ccedil;a em si. Varra a janela de observa&ccedil;&atilde;o pela conjun&ccedil;&atilde;o &mdash; desvio &cap; TTP &mdash; e deixe o score ordenar o que vale a sua noite.</p>
+
+  <div class="cmd-label"><span class="en">Run the verdict (observation: Jul 17&ndash;23)</span><span class="pt">Rode o veredito (observa&ccedil;&atilde;o: 17&ndash;23/07)</span></div>
+<pre><code>awsth verdict --cloudtraildb out/ct.sqlite --userdb out/user.sqlite \
+  --detectiondb detections/detections_clean.csv \
+  --obs-start 2026-07-17T00:00:00Z --obs-end 2026-07-23T23:59:59Z \
+  --out h2.html --json verdict.json</code></pre>
+
+  <div class="cmd-label"><span class="en">See what deviated but did NOT become a finding</span><span class="pt">Veja o que desviou mas N&Atilde;O virou finding</span></div>
+<pre><code>awsth inspect diffdb --cloudtraildb out/ct.sqlite --userdb out/user.sqlite \
+  --detectiondb detections/detections_clean.csv \
+  --obs-start 2026-07-17T00:00:00Z --obs-end 2026-07-23T23:59:59Z --out h2-diff.html</code></pre>
+
+  <div class="cmd-label"><span class="en">Prove the anomaly's gain over signature alone</span><span class="pt">Prove o ganho da anomalia sobre a assinatura sozinha</span></div>
+<pre><code>awsth inspect gain --cloudtraildb out/ct.sqlite --userdb out/user.sqlite \
+  --detectiondb detections/detections_clean.csv \
+  --obs-start 2026-07-17T00:00:00Z --obs-end 2026-07-23T23:59:59Z</code></pre>
+
+  <div class="observe">
+    <div class="observe-h"><span class="en">WHAT TO OBSERVE</span><span class="pt">O QUE OBSERVAR</span></div>
+    <p class="en">Two principals hit Critical. One is <b>brand new</b> &mdash; no baseline to deviate from, which is itself the finding. The other is an <b>insider</b>: she attacks from her own IP, so there's no new-location tell; the giveaway is the new <b>action</b>. Open <code>h2.html</code> and read each finding's detail: source IP, the tool in the user-agent, the region where instances were launched, the burst of repeated errors during recon, and the MITRE tactics it triggered.</p>
+    <p class="pt">Dois principals batem Critical. Um &eacute; <b>novo em folha</b> &mdash; sem baseline pra desviar, o que j&aacute; &eacute; o achado. O outro &eacute; um <b>insider</b>: ela ataca do pr&oacute;prio IP, ent&atilde;o n&atilde;o h&aacute; sinal de local novo; a entrega &eacute; a <b>a&ccedil;&atilde;o</b> nova. Abra o <code>h2.html</code> e leia o detalhe de cada finding: IP de origem, a ferramenta no user-agent, a regi&atilde;o onde inst&acirc;ncias subiram, a rajada de erros repetidos no recon, e as t&aacute;ticas MITRE acionadas.</p>
+  </div>
+
+  <div class="ckpt">
+    <div class="ckpt-h">&#10003; CHECKPOINT</div>
+    <p class="en">Answer <b>Q14&ndash;Q22</b>. If a detail isn't on the verdict report, jump to <b>Hand-hunting</b> and pivot for it &mdash; that's the real workflow.</p>
+    <p class="pt">Responda <b>Q14&ndash;Q22</b>. Se um detalhe n&atilde;o estiver no relat&oacute;rio, pule para <b>Ca&ccedil;a na m&atilde;o</b> e pivote atr&aacute;s dele &mdash; esse &eacute; o fluxo real.</p>
+    <button class="next" data-goto="h3"><span class="en">Done &rarr; go to H3</span><span class="pt">Feito &rarr; ir para H3</span></button>
+  </div>
+</div>
+
+<div class="panel" id="p-h3" style="--sc:var(--violet)">
+  <h2><span class="en">Does my candidate hide an origin?</span><span class="pt">Meu candidato esconde uma origem?</span></h2>
+  <div class="hyp">HYPOTHESIS 3 &middot; trace</div>
+  <p class="goal en">Pivot. A finding is a symptom &mdash; reverse the timeline until you reach the human at the root, and notice what the logs can't tell you.</p>
+  <p class="goal pt">Piv&ocirc;. Um finding &eacute; um sintoma &mdash; inverta a linha do tempo at&eacute; chegar no humano na raiz, e note o que os logs n&atilde;o conseguem contar.</p>
+
+  <div class="cmd-label"><span class="en">Trace the suspect principal back to its origin</span><span class="pt">Rastreie o principal suspeito at&eacute; a origem</span></div>
+<pre><code>awsth trace --cloudtraildb out/ct.sqlite \
+  <span class="star">--principal backup-svc-account</span> --out h3-chain.html</code></pre>
+
+  <div class="cmd-label"><span class="en">Or start from the leaked key &mdash; the real-IR entry point</span><span class="pt">Ou parta da chave vazada &mdash; a entrada real de IR</span></div>
+<pre><code>awsth trace --cloudtraildb out/ct.sqlite \
+  <span class="star">--key AKIABACKUP00GHOST01X</span> --out h3-key.html</code></pre>
+
+  <div class="observe">
+    <div class="observe-h"><span class="en">WHAT TO OBSERVE</span><span class="pt">O QUE OBSERVAR</span></div>
+    <p class="en">The key tells you <b>who created it</b> (a session), and the session traces to the human <b>root</b>. Then look at the gap: days pass between creation and first use &mdash; that's dwell time. And notice what is <b>missing</b>: the handoff between who created the key and who used it never appears in CloudTrail, because it happened out-of-band. Absence of evidence is evidence here. Assemble root &rarr; backdoor &rarr; key for the flag.</p>
+    <p class="pt">A chave revela <b>quem a criou</b> (uma sess&atilde;o), e a sess&atilde;o rastreia at&eacute; a <b>raiz</b> humana. Depois olhe o intervalo: dias se passam entre a cria&ccedil;&atilde;o e o primeiro uso &mdash; isso &eacute; dwell time. E note o que <b>falta</b>: o repasse entre quem criou a chave e quem a usou nunca aparece no CloudTrail, porque foi out-of-band. A aus&ecirc;ncia de evid&ecirc;ncia aqui &eacute; evid&ecirc;ncia. Monte raiz &rarr; backdoor &rarr; chave para a flag.</p>
+  </div>
+
+  <div class="ckpt">
+    <div class="ckpt-h">&#10003; CHECKPOINT</div>
+    <p class="en">Answer <b>Q23&ndash;Q30</b> and close the case. The last one is the flag: <code>Vegas{root:backdoor:key}</code>.</p>
+    <p class="pt">Responda <b>Q23&ndash;Q30</b> e feche o caso. A &uacute;ltima &eacute; a flag: <code>Vegas{raiz:backdoor:chave}</code>.</p>
+    <button class="next" data-goto="ref"><span class="en">&rarr; Hand-hunting reference</span><span class="pt">&rarr; Refer&ecirc;ncia de ca&ccedil;a na m&atilde;o</span></button>
+  </div>
+</div>
+
+<div class="panel" id="p-ref" style="--sc:var(--mut)">
+  <h2><span class="en">Hand-hunting &mdash; the three pivots</span><span class="pt">Ca&ccedil;a na m&atilde;o &mdash; os tr&ecirc;s piv&ocirc;s</span></h2>
+  <div class="hyp"><span class="en">USE AT ANY STAGE</span><span class="pt">USE EM QUALQUER ETAPA</span></div>
+  <p class="goal en">When the report doesn't answer it, go to the data. Every investigation turns on three questions: what was done, where from, and with which tool.</p>
+  <p class="goal pt">Quando o relat&oacute;rio n&atilde;o responde, v&aacute; ao dado. Toda investiga&ccedil;&atilde;o gira em tr&ecirc;s perguntas: o que foi feito, de onde, e com qual ferramenta.</p>
+
+  <div class="cmd-label"><span class="en">No sqlite3 CLI? use Python</span><span class="pt">Sem o sqlite3 CLI? use Python</span></div>
+<pre><code>python3 - &lt;&lt;'PY'
+import sqlite3
+for r in sqlite3.connect("out/ct.sqlite").execute("""
+  <span class="cmt">-- paste any query below --</span>
+"""): print(r)
+PY</code></pre>
+
+  <h3>1 &middot; <span class="en">ACTION &mdash; what was done</span><span class="pt">A&Ccedil;&Atilde;O &mdash; o que foi feito</span></h3>
+  <p class="note en">Mutations matter; reads are recon.</p>
+  <p class="note pt">Muta&ccedil;&otilde;es importam; leituras s&atilde;o recon.</p>
+<pre><code>SELECT principal, action, source_ip, error_code, event_time
+FROM events WHERE read_only=0 AND event_time&gt;='2026-07-17'
+ORDER BY principal, event_time;</code></pre>
+
+  <h3>2 &middot; <span class="en">ORIGIN &mdash; where from</span><span class="pt">ORIGEM &mdash; de onde</span></h3>
+<pre><code>SELECT 'baseline' phase, source_ip FROM events
+  WHERE principal='backup-svc-account' AND event_time&lt;'2026-07-17' GROUP BY source_ip
+UNION ALL
+SELECT 'attack' phase, source_ip FROM events
+  WHERE principal='backup-svc-account' AND event_time&gt;='2026-07-17' GROUP BY source_ip;</code></pre>
+  <div class="callout">
+    <span class="en">Global services (<code>iam</code>, <code>sts</code>) always log <code>us-east-1</code> &mdash; for those the clue is the <b>IP</b>, not the region.</span>
+    <span class="pt">Servi&ccedil;os globais (<code>iam</code>, <code>sts</code>) sempre registram <code>us-east-1</code> &mdash; pra esses a pista &eacute; o <b>IP</b>, n&atilde;o a regi&atilde;o.</span>
+  </div>
+
+  <h3>3 &middot; <span class="en">USER-AGENT &mdash; which tool</span><span class="pt">USER-AGENT &mdash; com qual ferramenta</span></h3>
+<pre><code>SELECT principal, user_agent, COUNT(*) n FROM events
+  WHERE event_time&gt;='2026-07-17' GROUP BY principal, user_agent ORDER BY n DESC;</code></pre>
+  <p class="note en"><code>...AWSConsole...</code> &rarr; human console &middot; <code>Boto3/aws-cli</code> &rarr; legit SDK &middot; <code>S3 Browser/</code>, <code>stratus-red-team/</code>, <code>python-requests/</code> &rarr; <b>attack tool</b>.</p>
+  <p class="note pt"><code>...AWSConsole...</code> &rarr; console humano &middot; <code>Boto3/aws-cli</code> &rarr; SDK leg&iacute;timo &middot; <code>S3 Browser/</code>, <code>stratus-red-team/</code>, <code>python-requests/</code> &rarr; <b>ferramenta de ataque</b>.</p>
+
+  <h3>4 &middot; <span class="en">Cross it &mdash; the burst</span><span class="pt">Cruzando &mdash; a rajada</span></h3>
+<pre><code>SELECT principal, error_code, COUNT(*) n FROM events
+  WHERE error_code&lt;&gt;'' AND event_time&gt;='2026-07-17'
+  GROUP BY principal, error_code ORDER BY n DESC;</code></pre>
+  <p class="note en"><b>New TTP action + new IP/region + tool user-agent + a burst of denials</b> = your compromise.</p>
+  <p class="note pt"><b>A&ccedil;&atilde;o de TTP nova + IP/regi&atilde;o nova + user-agent de ferramenta + rajada de nega&ccedil;&otilde;es</b> = seu comprometido.</p>
+
+  <h3><span class="en">Field dictionary</span><span class="pt">Dicion&aacute;rio de campos</span></h3>
+  <table>
+  <thead><tr><th>SQL</th><th><span class="en">reveals</span><span class="pt">revela</span></th></tr></thead>
+  <tbody>
+  <tr><td><code>action</code></td><td><span class="en">the action &mdash; the TTP base</span><span class="pt">a a&ccedil;&atilde;o &mdash; base da TTP</span></td></tr>
+  <tr><td><code>read_only</code></td><td><span class="en">read (recon) vs mutation</span><span class="pt">leitura (recon) vs muta&ccedil;&atilde;o</span></td></tr>
+  <tr><td><code>source_ip</code></td><td><span class="en"><b>origin</b> &mdash; a new IP is a strong lead</span><span class="pt"><b>origem</b> &mdash; IP novo &eacute; forte ind&iacute;cio</span></td></tr>
+  <tr><td><code>aws_region</code></td><td><span class="en">region (global = us-east-1)</span><span class="pt">regi&atilde;o (global = us-east-1)</span></td></tr>
+  <tr><td><code>user_agent</code></td><td><span class="en"><b>tool</b> &mdash; console / SDK / attack</span><span class="pt"><b>ferramenta</b> &mdash; console / SDK / ataque</span></td></tr>
+  <tr><td><code>principal</code> / <code>principal_arn</code></td><td><span class="en">the actor; the ARN keeps the session name</span><span class="pt">o ator; o ARN guarda o nome da sess&atilde;o</span></td></tr>
+  <tr><td><code>error_code</code></td><td><span class="en">denials in a burst = probing</span><span class="pt">nega&ccedil;&otilde;es em rajada = probing</span></td></tr>
+  <tr><td><code>raw</code></td><td><span class="en">full event JSON &mdash; the trace goldmine</span><span class="pt">JSON completo &mdash; o ouro do trace</span></td></tr>
+  </tbody>
+  </table>
+
+  <h3><span class="en">The Meridian traps</span><span class="pt">As pegadinhas do Meridian</span></h3>
+  <div class="trap"><span class="name"><span class="en">the daily escalator</span><span class="pt">o escalador di&aacute;rio</span></span>
+    <div class="body"><span class="en">Does privesc and persistence every day. It's her baseline, so she never deviates. Don't chase her.</span><span class="pt">Faz privesc e persist&ecirc;ncia todo dia. &Eacute; a baseline dela, ent&atilde;o nunca desvia. N&atilde;o caia nela.</span></div></div>
+  <div class="trap"><span class="name"><span class="en">the insider</span><span class="pt">o insider</span></span>
+    <div class="body"><span class="en">Attacks from her own IP &mdash; no new location to catch. The tell is the new action.</span><span class="pt">Ataca do pr&oacute;prio IP &mdash; sem local novo pra pegar. A pista &eacute; a a&ccedil;&atilde;o nova.</span></div></div>
+  <div class="trap"><span class="name"><span class="en">the newborn</span><span class="pt">o rec&eacute;m-nascido</span></span>
+    <div class="body"><span class="en">No baseline at all &mdash; it can't "deviate". Being new and active in the window IS the signal.</span><span class="pt">Sem baseline nenhuma &mdash; n&atilde;o tem como "desviar". Ser novo e ativo na janela J&Aacute; &eacute; o sinal.</span></div></div>
+  <div class="trap"><span class="name"><span class="en">empty requestParameters</span><span class="pt">requestParameters vazio</span></span>
+    <div class="body"><span class="en">Real logs often omit them, breaking correlation. When the chain breaks, the gap plus an IP/UA shift is still evidence.</span><span class="pt">Logs reais &agrave;s vezes omitem, quebrando a correla&ccedil;&atilde;o. Quando a cadeia quebra, o gap mais uma mudan&ccedil;a de IP/UA ainda &eacute; evid&ecirc;ncia.</span></div></div>
+</div>
+
+<footer>Operation Meridian Drift &middot; AWS Threat Hunter Workshop &middot; Clavis Security &middot; Deviation AND TTP</footer>
+</div>
+
+<script>
+(function(){
+  var body=document.body;
+  function show(id){
+    var ps=document.querySelectorAll('.panel');
+    for(var i=0;i<ps.length;i++){ ps[i].className = (ps[i].id==='p-'+id) ? 'panel open' : 'panel'; }
+    var bs=document.querySelectorAll('.step-btn');
+    for(var j=0;j<bs.length;j++){ bs[j].className = (bs[j].getAttribute('data-step')===id) ? 'step-btn active' : 'step-btn'; }
+    var st=document.querySelector('.stepper');
+    if(st) window.scrollTo({top: st.offsetTop-70, behavior:'smooth'});
+  }
+  var btns=document.querySelectorAll('.step-btn');
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-step')); }); })(btns[i]);
+  }
+  var nx=document.querySelectorAll('.next');
+  for(var k=0;k<nx.length;k++){
+    (function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-goto')); }); })(nx[k]);
+  }
+  document.getElementById('langToggle').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    body.setAttribute('data-lang', b.getAttribute('data-lang'));
+    var ch=e.currentTarget.children;
+    for(var i=0;i<ch.length;i++){ ch[i].className = (ch[i]===b)?'active':''; }
+  });
+  document.getElementById('themeToggle').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    body.setAttribute('data-theme', b.getAttribute('data-theme'));
+    var ch=e.currentTarget.children;
+    for(var i=0;i<ch.length;i++){ ch[i].className = (ch[i]===b)?'active':''; }
+  });
+})();
+</script>
+</body>
+</html>

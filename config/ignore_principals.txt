@@ -1,0 +1,24 @@
+# Ignore-list de principals do awsth-hunt
+# -------------------------------------------------------------------
+# Um padrão por linha. O awsth-hunt NÃO analisa nenhum principal que
+# casar com um destes padrões (some do veredito por completo).
+#
+# FORMATO: o NOME do principal como aparece no relatório/veredito —
+#   • IAMUser      -> o userName            (ex.: alice, ci-deploy)
+#   • AssumedRole  -> o NOME da role        (ex.: terraform-role)
+#                     (NÃO o ARN da sessão; ignora todas as sessões da role)
+#   • Root         -> root
+# Aceita glob: use '*' (ex.: ci-*, *-runner, svc-*).
+# NÃO é o ARN completo.
+#
+# Linhas em branco e começando com '#' são ignoradas.
+# Carregado por padrão se existir em config/ignore_principals.txt;
+# sobrescreva com --ignore-file CAMINHO ou a env AWSTH_IGNORE_FILE.
+# Roles de serviço (AWSServiceRole*) já são excluídas por padrão via --exclude-role.
+# -------------------------------------------------------------------
+
+# Exemplos (descomente/adapte):
+# terraform-role
+# ci-*
+# *-deploy
+# backup-automation

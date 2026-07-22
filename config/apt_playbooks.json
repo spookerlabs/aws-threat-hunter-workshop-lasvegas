@@ -1,0 +1,383 @@
+{
+  "_about": "Playbooks de APT com sequências CloudTrail fiéis (fontes em docs/guides/APT_PLAYBOOKS.md). Cada step = {action 'serviço:Ação', tactic, note}. user_agents/origin são IOCs do grupo.",
+  "groups": {
+    "scattered_spider": {
+      "name": "Scattered Spider",
+      "aliases": [
+        "UNC3944",
+        "Octo Tempest",
+        "Muddled Libra",
+        "0ktapus",
+        "Storm-0875",
+        "LUCR-3"
+      ],
+      "actor_type": "IAMUser",
+      "default_victim": "erin",
+      "user_agents": [
+        "aws-cli/2.15.10 Python/3.11.6 Darwin/23.4.0",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AWSConsole"
+      ],
+      "origin": {
+        "ips": [
+          "45.86.208.10",
+          "104.156.155.5"
+        ],
+        "region": "us-east-1"
+      },
+      "reference": "CISA AA23-320A; Permiso LUCR-3; SANS Living off the Cloud; MITRE G1015",
+      "summary": "Acesso via engenharia social/Okta; LotL no controle de nuvem (SSM, console).",
+      "steps": [
+        {
+          "action": "sts:GetCallerIdentity",
+          "tactic": "Discovery",
+          "note": "orienta-se na conta"
+        },
+        {
+          "action": "iam:ListUsers",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "iam:ListRoles",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "ec2:DescribeInstances",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "iam:ListInstanceProfiles",
+          "tactic": "Discovery",
+          "note": "T1526 Cloud Service Discovery"
+        },
+        {
+          "action": "iam:GetInstanceProfile",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "secretsmanager:ListSecrets",
+          "tactic": "CredentialAccess"
+        },
+        {
+          "action": "secretsmanager:GetSecretValue",
+          "tactic": "CredentialAccess",
+          "note": "colhe segredos"
+        },
+        {
+          "action": "iam:CreateLoginProfile",
+          "tactic": "Persistence",
+          "note": "toma conta de usuário existente"
+        },
+        {
+          "action": "iam:CreateAccessKey",
+          "tactic": "Persistence"
+        },
+        {
+          "action": "ssm:SendCommand",
+          "tactic": "LateralMovement",
+          "note": "exec em EC2 (conteúdo redigido no log)"
+        },
+        {
+          "action": "ssm:StartSession",
+          "tactic": "LateralMovement"
+        },
+        {
+          "action": "ec2:EnableSerialConsoleAccess",
+          "tactic": "Persistence"
+        },
+        {
+          "action": "ec2-instance-connect:SendSerialConsoleSSHPublicKey",
+          "tactic": "LateralMovement",
+          "note": "serial console"
+        },
+        {
+          "action": "cloudtrail:StopLogging",
+          "tactic": "DefenseEvasion",
+          "note": "adultera trilha"
+        },
+        {
+          "action": "ec2:RunInstances",
+          "tactic": "Execution",
+          "note": "staging"
+        }
+      ],
+      "ioc": {
+        "user_agents": [],
+        "ips": [
+          "45.86.208.10",
+          "104.156.155.5"
+        ]
+      }
+    },
+    "scarleteel": {
+      "name": "SCARLETEEL",
+      "aliases": [
+        "Sysdig TRT SCARLETEEL"
+      ],
+      "actor_type": "AssumedRole",
+      "default_victim": "lambda-api-role",
+      "user_agents": [
+        "aws-cli/2.13.0 Python/3.11.4 Linux/5.15 exec-env/AWS_ECS_FARGATE",
+        "Boto3/1.28.0 Python/3.10 Linux/5.10 Botocore/1.31.0"
+      ],
+      "origin": {
+        "ips": [
+          "45.9.148.99"
+        ],
+        "region": "us-east-1"
+      },
+      "reference": "Sysdig Threat Research (2023/2024); Falco/Tidal",
+      "summary": "Container comprometido -> creds IMDS -> enum IAM/Lambda -> creds em S3/Terraform -> exfil.",
+      "steps": [
+        {
+          "action": "sts:GetCallerIdentity",
+          "tactic": "Discovery",
+          "note": "creds do IMDS da role do worker"
+        },
+        {
+          "action": "iam:ListUsers",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "iam:ListRoles",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "iam:ListAccessKeys",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "lambda:ListFunctions",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "lambda:GetFunction",
+          "tactic": "CredentialAccess",
+          "note": "lê env vars com credenciais"
+        },
+        {
+          "action": "lambda:GetFunctionConfiguration",
+          "tactic": "CredentialAccess"
+        },
+        {
+          "action": "s3:ListBuckets",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "s3:GetBucketPolicy",
+          "tactic": "Discovery",
+          "note": "procura state do Terraform/segredos"
+        },
+        {
+          "action": "ssm:GetParameters",
+          "tactic": "CredentialAccess"
+        },
+        {
+          "action": "cloudtrail:StopLogging",
+          "tactic": "DefenseEvasion",
+          "note": "desliga a trilha"
+        },
+        {
+          "action": "iam:CreateAccessKey",
+          "tactic": "PrivilegeEscalation",
+          "note": "chave p/ usuário admin"
+        },
+        {
+          "action": "ec2:RunInstances",
+          "tactic": "Execution",
+          "note": "minerador (isca p/ a exfil)"
+        }
+      ],
+      "ioc": {
+        "user_agents": [
+          "AWS_ECS_FARGATE",
+          "exec-env"
+        ],
+        "ips": [
+          "45.9.148.99"
+        ]
+      }
+    },
+    "gui_vil": {
+      "name": "GUI-vil",
+      "aliases": [
+        "p0-LUCR-1",
+        "GUIvil"
+      ],
+      "actor_type": "IAMUser",
+      "default_victim": "frank",
+      "user_agents": [
+        "S3 Browser/9.5.5 (https://s3browser.com)",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AWSConsole"
+      ],
+      "origin": {
+        "ips": [
+          "103.94.157.5"
+        ],
+        "region": "ap-southeast-1"
+      },
+      "reference": "Permiso p0 Labs 'Unmasking GUI-vil'; SigmaHQ; Datadog",
+      "summary": "Chaves expostas (GitHub/Pastebin); ferramenta GUI 'S3 Browser'; cria EC2 p/ mineração.",
+      "steps": [
+        {
+          "action": "sts:GetCallerIdentity",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "iam:ListUsers",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "iam:GetLoginProfile",
+          "tactic": "Discovery",
+          "note": "falha NoSuchEntity (procura user sem senha)",
+          "error": "NoSuchEntityException"
+        },
+        {
+          "action": "iam:CreateLoginProfile",
+          "tactic": "Persistence",
+          "note": "cria senha p/ usuário existente (takeover)"
+        },
+        {
+          "action": "iam:CreateUser",
+          "tactic": "Persistence",
+          "note": "nome no padrão da vítima"
+        },
+        {
+          "action": "iam:CreateAccessKey",
+          "tactic": "Persistence"
+        },
+        {
+          "action": "iam:PutUserPolicy",
+          "tactic": "PrivilegeEscalation"
+        },
+        {
+          "action": "ec2:DescribeImages",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "ec2:DescribeInstanceTypes",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "ec2:RunInstances",
+          "tactic": "Execution",
+          "note": "instâncias p/ crypto mining"
+        }
+      ],
+      "ioc": {
+        "user_agents": [
+          "S3 Browser",
+          "S3Browser"
+        ],
+        "ips": [
+          "103.94.157.5"
+        ]
+      }
+    },
+    "credential_exposure": {
+      "name": "Credential Exposure (AWS CIRT)",
+      "aliases": [
+        "Leaked IAM Credentials",
+        "Long-Term Access Key Abuse",
+        "Unauthorized IAM Credential Use",
+        "AWS CIRT credential exposure"
+      ],
+      "actor_type": "IAMUser",
+      "default_victim": "dave",
+      "user_agents": [
+        "aws-cli/2.15.40 Python/3.11.8 Linux/5.15.0-91-generic source/x86_64.ubuntu.22",
+        "Boto3/1.34.34 Python/3.11.8 Linux/5.15.0 Botocore/1.34.34"
+      ],
+      "origin": {
+        "ips": [
+          "193.42.33.21",
+          "185.220.101.4"
+        ],
+        "region": "us-west-2"
+      },
+      "reference": "AWS CIRT — Unauthorized IAM Credential Use (catalog.workshops.aws/aws-cirt-unauthorized-iam-credential-use); aws-samples/aws-incident-response-playbooks-workshop → playbooks/credential_exposure/simulation/simulate_credential_exposure_activity.sh; IP canônico do ator no playbook: 198.51.100.77",
+      "summary": "Credencial de longo prazo vazada e usada por terceiro de IP novo: cria backdoor (usuário + admin + chave) logo de cara, faz reconhecimento amplo (IAM/Lambda/KMS/Logs/S3/EC2/Secrets/SQS) e encerra criando bucket + gravando objeto (staging/exfil). Sequência 1:1 com o script oficial do AWS CIRT (simulate_credential_exposure_activity.sh). O cryptomining é um cenário separado (crypto_mining).",
+      "steps": [
+        {
+          "action": "sts:GetCallerIdentity",
+          "tactic": "Discovery",
+          "note": "whoami com a credencial vazada"
+        },
+        {
+          "action": "iam:CreateUser",
+          "tactic": "Persistence",
+          "note": "cria usuário de backdoor"
+        },
+        {
+          "action": "iam:AttachUserPolicy",
+          "tactic": "PrivilegeEscalation",
+          "note": "anexa política de admin ao backdoor"
+        },
+        {
+          "action": "iam:CreateAccessKey",
+          "tactic": "Persistence",
+          "note": "chave de acesso do backdoor"
+        },
+        {
+          "action": "sts:GetCallerIdentity",
+          "tactic": "Discovery",
+          "note": "confere a nova identidade"
+        },
+        {
+          "action": "iam:ListRoles",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "lambda:ListFunctions",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "kms:ListKeys",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "kms:ListAliases",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "logs:DescribeDestinations",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "s3:ListBuckets",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "ec2:DescribeInstances",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "secretsmanager:ListSecrets",
+          "tactic": "CredentialAccess",
+          "note": "procura mais segredos"
+        },
+        {
+          "action": "sqs:ListQueues",
+          "tactic": "Discovery"
+        },
+        {
+          "action": "s3:CreateBucket",
+          "tactic": "Collection",
+          "note": "bucket de staging"
+        },
+        {
+          "action": "s3:PutObject",
+          "tactic": "Exfiltration",
+          "note": "grava objeto (staging/exfil)"
+        }
+      ],
+      "ioc": {
+        "user_agents": [],
+        "ips": [
+          "193.42.33.21",
+          "185.220.101.4"
+        ]
+      }
+    }
+  }
+}

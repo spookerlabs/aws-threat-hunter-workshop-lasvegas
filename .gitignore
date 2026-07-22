@@ -1,0 +1,75 @@
+__pycache__/
+*.pyc
+*.egg-info/
+*.sqlite
+report.html
+verdict.json
+# gabarito travado do aluno — GERADO por scripts/lock_answers.py (não versionar)
+/data/answers.lock.json
+.ipynb_checkpoints/
+labs/.ipynb_checkpoints/
+.venv/
+.DS_Store
+# datasets são gerados por scripts/make_dataset_ladder.py (mantidos no repo p/
+# conveniência; descomente para não versioná-los):
+# data/lab*.json
+
+# Datasets grandes são GERADOS (make data-all); não versionados para manter o git leve.
+# Exceções versionadas: lab9_ctfd.json (canônico do CTF), data/solutions/*, data/README.md
+/data/lab1_*.json
+/data/lab2_*.json
+/data/lab3_*.json
+/data/lab4_*.json
+/data/lab6_*.json
+/data/lab7_*.json
+/data/lab8_*.json
+/data/lab10_*.json
+# Terraform
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+terraform/terraform.tfvars
+crash.log
+
+# CTF alternativo gerado do cenário de credenciais
+/ctfd_creds/
+
+# higiene extra
+/.ruff_cache/
+/hunt-*/
+*_map.json
+validacao-progresso.json
+dist/
+/ctf-dataset.json
+
+# Sensitive workshop material lives ONLY inside ctf/workshop-secure.zip (password-protected).
+# Never commit these open — they'd leak answers on a public repo.
+/ctf/operation-meridian-drift.html
+/ctf/README.html
+/ctf/README.md
+/ctf/ctf-dataset.json.gz
+/ctf/ctf-dataset.json
+/data/lab*.json
+/data/solutions/
+/ctf/LAB_GUIDE_INSTRUCTOR.html
+
+# Instructor-only material — answer keys, runbooks. NEVER in the public repo.
+/instructor/
+/docs/instructor/
+
+# Sensitive generator/attack scripts — reveal the CTF story. Locked in secure.zip.
+/scripts/make_dataset_ladder.py
+/scripts/make_apt_dataset.py
+/scripts/gen_chain_carol_guivil.py
+/scripts/gen_guivil_on_persistence.py
+/scripts/gen_guivil_2phase.py
+/scripts/gen_scenario.py
+/scripts/build_ctf_from_capture.py
+/scripts/trace_back.py
+/scripts/build_lab_guide.py
+/scripts/stratus_capture.py
+/scripts/scenario_live.py
+/scripts/seed_live.py
+/scripts/attacks/
+/docs/CTF_STORY_BRIEFING.md
