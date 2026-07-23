@@ -43,8 +43,12 @@ validacao-progresso.json
 dist/
 /ctf-dataset.json
 
-# Sensitive workshop material lives ONLY inside ctf/workshop-secure.zip (password-protected).
+# Two encrypted tiers, two passwords:
+#   ctf/workshop-secure.zip    STUDENT — password handed out in class, so treat
+#                              everything inside it as effectively public.
+#   ctf/instructor-secure.zip  INSTRUCTOR — answer key + generators. Never ships.
 # Never commit these open — they'd leak answers on a public repo.
+/ctf/instructor-secure.zip
 /ctf/operation-meridian-drift.html
 /ctf/README.html
 /ctf/README.md
